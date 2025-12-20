@@ -5,7 +5,7 @@ WHERE HireDate > '2023-01-01'
 ORDER BY HireDate ASC;
 
 -- 2
-SELECT ProductID, Name, Price, ROUND(Price * 1.2, 3) AS PriceWithTax
+SELECT ProductID, Name, Price, ROUND(Price * 1.2, 2) AS PriceWithTax
 FROM Products
 WHERE Active = 1;
 
@@ -44,25 +44,22 @@ ORDER BY Category, rn;
 
 -- 7
 WITH DeptHierarchy AS (
-    SELECT 
+    SELECT
         DepartmentID,
         Name,
         CAST(Name AS VARCHAR(MAX)) AS Path
-    FROM Departments
-    WHERE ParentDepartmentID IS NULL AND DepartmentID = 1
-
+    FROM DepartmentHierarchy
+    WHERE ParentDepartmentID IS NULL
     UNION ALL
-
-    SELECT 
+    SELECT
         d.DepartmentID,
         d.Name,
         CAST(h.Path + ' > ' + d.Name AS VARCHAR(MAX)) AS Path
-    FROM Departments d
+    FROM DepartmentHierarchy d
     INNER JOIN DeptHierarchy h ON d.ParentDepartmentID = h.DepartmentID
 )
 SELECT DepartmentID, Name, Path
 FROM DeptHierarchy
-WHERE DepartmentID IN (1,2,3,4,5,6)
 ORDER BY DepartmentID;
 
 
@@ -133,9 +130,9 @@ CREATE TABLE #EmployeesStage (
 
 INSERT INTO #EmployeesStage (EmployeeID, FullName, DepartmentID, HireDate, Salary)
 VALUES
-(1, N'Иванов Иван', 10, '2023-01-01', 2000.00),
-(2, N'Петрова Анна', 20, '2024-02-15', 2500.00),
-(3, N'Сидоров Алексей', 30, '2025-03-10', 2200.00);
+(1, N'Г€ГўГ Г­Г®Гў Г€ГўГ Г­', 10, '2023-01-01', 2000.00),
+(2, N'ГЏГҐГІГ°Г®ГўГ  ГЂГ­Г­Г ', 20, '2024-02-15', 2500.00),
+(3, N'Г‘ГЁГ¤Г®Г°Г®Гў ГЂГ«ГҐГЄГ±ГҐГ©', 30, '2025-03-10', 2200.00);
 
 MERGE Employees AS target
 USING #EmployeesStage AS source
@@ -155,3 +152,4 @@ WHEN NOT MATCHED BY TARGET THEN
 
 WHEN NOT MATCHED BY SOURCE THEN
     UPDATE SET target.Active = 0;
+
